@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Replay Codex & Claude Code tool calls as a color record. Export an interactive HTML or PNG with no prompts, code or paths. Offline, open source.">
+<title>Runfilm — Coding agent replay</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#101112;--panel:#18191b;--line:#36373a;--muted:#afb1ba;--ink:#fbfaf6;--mint:#bdfe78;--mono:ui-monospace,Consolas,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",Arial,"Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+main{width:min(1140px,92%);margin:auto}
+button,a,select{font:inherit;color:inherit;cursor:pointer}
+button,select,.link{border:1px solid var(--line);background:#212224;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:570;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:background .18s}
+button:hover,select:hover,.link:hover{background:#303135}
+button:disabled{opacity:.48;cursor:default}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+nav,.row,.brand,.controls,header,footer,.actionbar{display:flex;align-items:center;gap:12px}
+nav,header,footer,.row{justify-content:space-between}
+nav{height:74px;border-bottom:1px solid var(--line)}
+.brand{font-size:24px;font-weight:720;letter-spacing:-1.35px;gap:10px}
+.brand svg{width:34px;height:34px}
+#lang,.link{font-size:14px;padding:6px 12px;background:none;border:0}
+#lang:hover,.link:hover{color:var(--mint)}
+.tag{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.tag:before{content:"";width:6px;height:6px;background:var(--mint);border-radius:50%}
+header{margin:36px 0 26px;gap:26px}
+h1{font-size:clamp(34px,4vw,54px);font-weight:590;letter-spacing:-2.4px;line-height:1.12;margin:0 0 12px}
+:lang(zh) h1{letter-spacing:-1px}
+p{margin:0;color:var(--muted)}
+header p{font-size:16px}
+#open,#play{background:var(--mint);color:#161b11;border:0}
+#open{white-space:nowrap;font-size:16px;padding:14px 21px}
+#open:hover,#play:hover{background:#d5ffaa}
+#desk{display:grid;grid-template-columns:56% 1fr;background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+#art{position:relative;display:grid;place-items:center;background:radial-gradient(circle at 50% 50%,#25262a,#17181a 72%);border-right:1px solid var(--line);min-width:0}
+#disc{width:100%;max-width:550px;display:block;aspect-ratio:1.19;cursor:crosshair;touch-action:manipulation}
+#badge,.mark,.kicker,footer,.number,.clock{font:12px/1.45 var(--mono);letter-spacing:1.1px;text-transform:uppercase}
+#badge,.mark{position:absolute;top:20px;left:22px;color:var(--muted);font-size:11px}
+.mark{inset:auto 22px 16px auto;font-size:18px;color:#73757f}
+#stats{padding:30px 36px;align-self:center;min-width:0}
+.kicker{color:var(--muted);letter-spacing:1.5px}
+.metrics{display:flex;gap:40px;flex-wrap:wrap;margin:0 0 18px}
+.metrics b{display:block;font-size:42px;letter-spacing:-1.6px;font-weight:540;line-height:1.25;font-variant-numeric:tabular-nums}
+#bars{display:grid;gap:9px;padding:20px 0 16px;border-top:1px solid var(--line)}
+.bar{display:grid;grid-template-columns:90px 1fr 42px;align-items:center;gap:10px;font-size:14px}
+.meter{height:7px;border-radius:4px;background:#303136;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:4px}
+.swatch{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:10px}
+.number{text-align:right;font-size:14px;letter-spacing:0}
+#jump{background:none;border:0;padding:0;color:var(--mint);font-size:14px}
+#hint{font-size:13px}
+.controls{grid-column:1/-1;padding:18px 26px;background:#1f2022;border-top:1px solid var(--line);gap:18px}
+#play{border-radius:50%;width:44px;height:44px;flex-shrink:0;padding:0}
+#play svg{width:21px;height:21px}
+#seek{min-width:40px;width:100%;accent-color:var(--mint);cursor:pointer}
+.clock{white-space:nowrap;font-size:13px;letter-spacing:.1px}
+#speed{padding:5px}
+.actionbar{margin:20px 0 12px;flex-wrap:wrap;gap:10px}
+.actionbar p{margin-right:auto;max-width:440px;font-size:14px}
+#saveHtml{background:#efefea;color:#1b1d1d}
+#saveHtml:hover{background:#fff}
+#demo{border:0;background:none;color:var(--muted)}
+#demo:hover{color:white}
+#status{color:var(--mint);font-size:14px;overflow-wrap:anywhere}
+#status.bad{color:#ff987c}
+details{border-top:1px solid var(--line);margin-top:22px;padding:16px 0;font-size:14px}
+summary{cursor:pointer;color:#dcddd8}
+details p{margin:10px 0;max-width:850px;overflow-wrap:anywhere}
+footer{color:#909299;padding:14px 0 24px;font-size:11px;letter-spacing:.6px}
+.drop #desk{outline:3px dashed var(--mint);outline-offset:4px}
+[hidden]{display:none!important}
+@media(max-width:950px){#stats{padding:22px}.metrics{gap:26px}.metrics b{font-size:35px}#desk{grid-template-columns:50% 1fr}.actionbar p{min-width:100%;max-width:none}.controls{padding:16px;gap:12px}}
+@media(max-width:740px){
+ main{width:min(94%,570px)}nav{height:58px}.tag{display:none}header{margin:22px 0 20px;flex-direction:column;align-items:flex-start;gap:16px}h1{letter-spacing:-1.2px;margin-bottom:8px}
+ header p{font-size:14px}#open{padding:11px 15px;font-size:14px}
+ #desk{display:flex;flex-direction:column;border-radius:15px}#art{border-right:0}#badge{font-size:9px;top:8px;left:10px;letter-spacing:.45px}
+ #stats{order:3;align-self:stretch;padding:17px 20px}.metrics{gap:40px;margin-bottom:14px}.metrics b{font-size:30px}#bars{gap:5px;padding:12px 0}
+ .controls{border-bottom:1px solid var(--line);padding:12px;gap:9px;flex-wrap:wrap}#play{width:35px;height:35px}#speed{font-size:13px;padding:4px 1px}#seek{width:60px;flex:1}
+ .actionbar button{padding:10px;font-size:13px}.actionbar{gap:7px}.clock{font-size:11px}.brand{font-size:21px}.row{gap:0}#demo{padding:8px 0}footer{font-size:9px}
+}
+</style>
+</head>
+<body>
+<main>
+<nav>
+  <div class="brand"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#bdfe78"/><path fill="#141516" d="M13 9l14 9-14 9z"/><path d="M6 14v8M9 11v14" stroke="#141516" stroke-width="1.7"/></svg>Runfilm</div>
+  <div class="row"><span class="tag" data-i="local"></span><button id="lang"></button><a class="link" href="https://github.com/jsksjosk199-lang/runfilm" rel="noreferrer" target="_blank">GitHub ↗</a></div>
+</nav>
+<header>
+  <div><h1 data-i="title"></h1><p data-i="subtitle"></p></div>
+  <button id="open" class="editor"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6"/></svg><span data-i="open"></span></button>
+</header>
+<section id="desk">
+  <div id="art"><span id="badge"></span><canvas id="disc" width="1300" height="1092"></canvas><span class="mark">+</span></div>
+  <div id="stats">
+    <div class="metrics">
+      <div><div class="kicker" data-i="actions"></div><b id="count"></b></div>
+      <div><div class="kicker" data-i="span"></div><b id="duration"></b></div>
+    </div>
+    <div id="bars"></div>
+    <button id="jump"></button>
+    <p id="hint"></p>
+  </div>
+  <div class="controls">
+    <button id="play"></button>
+    <span class="clock" id="frame"></span>
+    <input type="range" min="0" id="seek" value="0">
+    <span id="now" class="clock"></span>
+    <select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+  </div>
+</section>
+<section class="actionbar editor">
+  <p data-i="privacy"></p>
+  <button id="demo" data-i="reset"></button>
+  <button id="savePng" data-i="png"></button>
+  <button id="saveHtml" data-i="html"></button>
+</section>
+<p id="status" aria-live="polite" class="editor"></p>
+<details class="editor"><summary data-i="help"></summary><p data-i="where"></p><p data-i="how"></p><p data-i="risks"></p></details>
+<footer><span>Runfilm / 01</span><span data-i="foot"></span></footer>
+<input class="editor" id="file" type="file" accept=".json,.jsonl,.ndjson" hidden>
+</main>
+<script src="parse.js"></script>
+<script src="viewer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
