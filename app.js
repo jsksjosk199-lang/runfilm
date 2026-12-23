@@ -91,7 +91,10 @@ $('share').onclick=()=>{
   $('address').hidden=!link;
   $('copyLink').disabled=!link;
   $('shareBox').showModal();
-  if (link) $('address').select();
+  if (link) {
+    $('address').focus();
+    $('address').select();
+  }
 };
 $('copyLink').onclick=async()=>{
   const n=generation;
@@ -100,6 +103,7 @@ $('copyLink').onclick=async()=>{
     if (n===generation) $('copyState').textContent=player.isZh()?'已复制。分享前请确认操作顺序可以公开。':'Link copied. Review the sequence before sharing.';
   } catch {
     if (n!==generation) return;
+    $('address').focus();
     $('address').select();
     $('copyState').textContent=player.isZh()?'复制受限。链接已选中，请手动复制。':'Clipboard unavailable. Copy the selected link manually.';
   }
