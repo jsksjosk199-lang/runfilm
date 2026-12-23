@@ -2,7 +2,7 @@
 
 **Did your coding agent edit anything after its last test?**
 
-[Open the player](https://jsksjosk199-lang.github.io/runfilm/?lang=en) · [Try the 7-call challenge](https://jsksjosk199-lang.github.io/runfilm/challenge.html?lang=en) · [中文](README.zh-CN.md) · [Get the offline ZIP](https://github.com/jsksjosk199-lang/runfilm/releases/latest)
+[Open the player](https://jsksjosk199-lang.github.io/runfilm/?lang=en) · [Try the 7-call challenge](https://jsksjosk199-lang.github.io/runfilm/challenge.html?lang=en) · [Watch the 26-second demo](https://jsksjosk199-lang.github.io/runfilm/demo/?lang=en) · [中文](README.zh-CN.md) · [Get the offline ZIP](https://github.com/jsksjosk199-lang/runfilm/releases/latest)
 
 Runfilm turns Codex or Claude Code JSONL into a playable record of tool calls. Jump between edits and tests, then share the sequence without giving anyone your prompt, source code or paths. Runs in a browser with no sign-in or build.
 
@@ -28,11 +28,12 @@ A test invocation cannot tell you what was covered or whether it passed. Review 
 | Share format | What someone else gets |
 | --- | --- |
 | Share link | An ordered list of category digits, up to 1,800 calls. No timing. The page decodes the URL fragment locally. |
+| PR Markdown | Under **Share link**, choose **PR Markdown** to preview the replay link and test summary. Copy it and paste it into a review yourself. |
 | SVG | A static activity strip ready to drop into a README. |
 | PNG | A poster of the current frame and totals. |
 | HTML | A single-file interactive replay. Open it offline with a browser. |
 
-The link is readable. **Anyone who sees it can recover the pattern**, including from history or chat. A copied link opens the public GitHub Pages viewer. Use the offline file option for confidential work. Links omit timestamps. Files retain relative timing when available.
+The link is readable. **Anyone who sees it can recover the pattern**, including from history or chat. A copied link opens the public GitHub Pages viewer. For confidential work, keep the files offline. Links and PR notes omit timings. SVG, PNG and HTML can include relative timing.
 
 | Source | Common location | Recognized records |
 |---|---|---|
@@ -43,12 +44,16 @@ On Windows, `~` means your user folder. Custom configurations can move those dir
 
 ## Put a session in your README
 
-The optional CLI uses Node.js 22+ and has no packages to install. From the repository root, use a UTF-8 shell to write a script-free SVG. Replace the example path with a session file only on your own machine.
+Run these commands from the repository root in a UTF-8 shell with Node.js 22 or newer. No package installation is needed. Try the synthetic sample before using your own session file locally.
 
 ```sh
+node cli.cjs examples/session.jsonl --markdown > review.md
+node cli.cjs examples/session.jsonl --markdown --zh > review-zh.md
 node cli.cjs examples/session.jsonl --svg > activity.svg
 node cli.cjs examples/session.jsonl > activity.runfilm.json
 ```
+
+Paste the Markdown into a pull request after reviewing it. It includes a short summary, a replay link with the category order only, and a reminder that test calls cannot establish results. Add `--zh` for Chinese. Above 1,800 calls the Markdown command exits with an error and emits no partial review. Open the file in Runfilm to export a full HTML replay.
 
 ![Static activity strip rendered from the synthetic fixture](docs/strip.svg)
 

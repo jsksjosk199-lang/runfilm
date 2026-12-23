@@ -5,10 +5,10 @@ function mount(events, zh, sample, standalone, sequenceOnly) {
   const $ = id => document.getElementById(id);
   const colors = ['#91b6ff','#c1fa7a','#ff9569','#ffe26a','#59dacc','#bf9dff','#a7adb3'];
   const text = {
-    share:['Share link','分享链接'],challenge:['Try the 7-call challenge ↗','试试七步挑战 ↗'],svg:['Save SVG','保存 SVG'],tour:['4-step tour ↗','四步教程 ↗'],offline:['Offline release ↗','下载离线版 ↗'],feedback:['Report a problem ↗','反馈问题 ↗'],
+    share:['Share link','分享链接'],watchDemo:['Watch 26s demo ↗','看 26 秒演示 ↗'],challenge:['Try the 7-call challenge ↗','试试七步挑战 ↗'],svg:['Save SVG','保存 SVG'],tour:['4-step tour ↗','四步教程 ↗'],offline:['Offline release ↗','下载离线版 ↗'],feedback:['Report a problem ↗','反馈问题 ↗'],
     linkTitle:['Share the sequence','只分享操作顺序'],linkInfo:['Each digit is an action category. The link skips times, commands and conversation text. Open it in a browser to replay.','每个数字代表一种操作。链接不含时间、命令或对话，收到链接的人可在浏览器中回放。'],
     linkRisk:['Anyone with the link can see the order and count. It can be saved in history or chat. Check the pattern before sending.','看到链接的人都可以还原操作顺序和次数，历史记录或聊天中也可能留存链接。发送前请核对。'],
-    copy:['Copy link','复制链接'],back:['Close','关闭'],
+    copy:['Copy link','复制链接'],back:['Close','关闭'],plainLink:['Link','链接'],prNote:['PR Markdown','PR 摘要'],
     local:['Local processing','仅在本机处理'], title:['Replay your coding agent.','回放 AI 编程的每一步'],
     subtitle:['Drop a Codex or Claude Code JSONL. Share the actions without the transcript.','拖入 Codex 或 Claude Code 的 JSONL。分享操作轨迹，保留对话隐私。'],
     open:['Open session','打开会话'],actions:['Tool calls','工具调用'],span:['Time span','首尾间隔'],
@@ -109,6 +109,7 @@ function mount(events, zh, sample, standalone, sequenceOnly) {
     const later=events.slice(lastTest+1).filter(e=>e[1]===1).length;
     $('mini').textContent=firstTest<0?(zh?'没有识别到测试调用':'No test call recognized'):
       (zh?'首次测试 #'+(firstTest+1)+' · 末次测试后编辑 '+later+' 次':'First test #'+(firstTest+1)+' · Edits after last test: '+later);
+    if ($('videoDemo')) $('videoDemo').href='demo/index.html?lang='+(zh?'zh':'en');
     if ($('challenge')) $('challenge').href='challenge.html?lang='+(zh?'zh':'en');
     if ($('tour')) $('tour').href=zh?'tour-zh.html':'tour.html';
     if (sequenceOnly) {

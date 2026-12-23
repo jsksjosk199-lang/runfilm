@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Runfilm · How to review edits after the last test in Codex and Claude Code</title>
+<meta name="description" content="Watch a 26-second example, then try the seven-call challenge. Make a short GitHub review note from a local coding session without posting your transcript.">
+<link rel="canonical" href="https://jsksjosk199-lang.github.io/runfilm/demo/">
+<meta property="og:title" content="Runfilm · What happened after the last test?">
+<meta property="og:description" content="Two runs. Seven calls each. Only one edited after the test. Watch the demo or try it yourself.">
+<meta property="og:image" content="https://jsksjosk199-lang.github.io/runfilm/docs/card.png">
+<meta property="og:url" content="https://jsksjosk199-lang.github.io/runfilm/demo/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{color-scheme:dark;--green:#bdfe78;--grey:#b9bec8;--border:#373a3c}
+*{box-sizing:border-box}
+body{margin:auto;padding:0 30px;background:#101112;color:#fafbf8;font:17px/1.62 "Segoe UI",system-ui,"Microsoft YaHei",sans-serif;max-width:1120px}
+a{color:var(--green);text-underline-offset:4px}
+nav,footer,.logo,.links{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+nav,footer{justify-content:space-between;padding:20px 0;font-size:15px;border-bottom:1px solid var(--border)}
+nav a,footer a{text-decoration:none;color:inherit}
+nav a:hover,footer a:hover{text-decoration:underline}
+.logo{gap:10px;font:700 24px/1.35 "Segoe UI",sans-serif;letter-spacing:-1px}
+.logo i{display:grid;place-items:center;height:32px;width:32px;border-radius:50%;background:var(--green);color:#101112;font:800 15px/1 monospace;letter-spacing:-2px;padding-right:2px}
+main{display:grid;grid-template-columns:1fr min(34%,344px);gap:20px 7%;align-items:center;margin:44px auto 72px}
+header{align-self:end}
+p{margin:14px 0}
+h1{font-size:clamp(44px,5vw,68px);letter-spacing:-.05em;line-height:1.04;margin:14px 0 22px;text-wrap:balance}
+:lang(zh) h1{line-height:1.18;letter-spacing:-.045em}
+h1 span{display:block;color:var(--green)}
+.meta{font:600 13px/1.35 Consolas,monospace;color:var(--grey);letter-spacing:.1em}
+.intro{font-size:19px;color:#e1e4eb;text-wrap:pretty}
+.action,button{display:inline-block;border:1px solid #54575b;line-height:1.4;font-family:inherit;font-size:15px;font-weight:600;padding:10px 16px;border-radius:10px;text-decoration:none;background:#242627;color:inherit;cursor:pointer}
+.action{background:var(--green);color:#141516;border:0}
+button:hover,.action:hover{filter:brightness(1.12)}
+:focus-visible{outline:3px solid #ffe46b;outline-offset:4px}
+#language{border:0;background:transparent;padding:0}
+aside{grid-column:2;grid-row:1/3;max-width:100%;align-self:center}
+video{display:block;width:100%;height:auto;aspect-ratio:9/16;background:#141515;border-radius:20px;border:1px solid #44484a}
+small,footer{font-size:14px;color:var(--grey)}
+small{display:block;margin-top:10px}
+aside small{text-align:center}
+section{align-self:start;min-width:0;border-top:1px solid var(--border);margin-top:18px;padding-top:18px}
+h2{font-size:23px;margin:0 0 8px;line-height:1.25;letter-spacing:-.035em}
+#note{border-left:3px solid var(--green);padding-left:16px;font-size:16px;margin:16px 0 19px}
+#raw{width:100%;background:#17191b;color:inherit;padding:12px;border:1px solid var(--border);border-radius:10px}
+#status{color:var(--green);font-size:14px}
+footer{border-top:1px solid var(--border);border-bottom:0}
+@media(max-width:760px){
+ body{padding:0 18px}
+ nav{padding:16px 0}
+ main{display:flex;flex-direction:column;align-items:stretch;gap:28px;margin:26px auto 36px}
+ header,section{align-self:auto}
+ h1{font-size:clamp(34px,8vw,52px);margin:12px 0}
+ .intro{font-size:16px}
+ .links{gap:14px}
+ aside{width:min(100%,315px)}
+ section{margin-top:0}
+ .logo{font-size:21px}
+ footer{gap:12px}
+}
+</style>
+</head>
+<body>
+<nav><a class="logo" id="home" href="../index.html"><i aria-hidden="true">‖▶</i>Runfilm</a>
+<div class="links"><button id="language" type="button">中文</button><a href="https://github.com/jsksjosk199-lang/runfilm">GitHub ↗</a></div></nav>
+<main>
+<header>
+<div class="meta">CODEX &nbsp;/&nbsp; CLAUDE CODE</div>
+<h1><span id="top">One test each.</span><b id="bottom">Who edited again?</b></h1>
+<p class="intro" id="intro">Both runs have three inspections, three edits and one test. Only the order is different. Which run would you check first?</p>
+<div class="links"><a class="action" id="puzzle" href="../challenge.html">Try the challenge →</a><a id="app" href="../index.html">Open player</a></div>
+</header>
+<aside>
+<video id="film" controls muted playsinline preload="none" poster="cover.jpg" src="walkthrough.mp4" width="1080" height="1920" aria-describedby="caption transcript"></video>
+<small><span id="caption">26 seconds · Silent screen recording in Chinese</span> · <a href="walkthrough.mp4" download="runfilm.mp4">MP4 ↓</a></small>
+<details><summary style="cursor:pointer;font-size:14px;text-align:center;margin:6px 0" id="summary">Read the walkthrough</summary>
+<small id="transcript">Choose A. The fourth call is a test. Calls six and seven are edits. In Runfilm, choose Next test and follow the two later edits. Open Share link to see just the category digits 0013011.</small></details>
+</aside>
+<section>
+<h2 id="heading">Put the sequence in a pull request</h2>
+<p id="how">Choose Share link → PR Markdown to get a note like this one. Here is what a reviewer sees.</p>
+<p id="note"></p>
+<div class="links"><button id="copy" type="button">Copy sample Markdown</button><span id="status" role="status"></span></div>
+<textarea rows="6" id="raw" aria-labelledby="heading" readonly hidden></textarea>
+<small id="warning">The link reveals counts and order. It omits timing, prompts, commands and paths. Review the pattern before you share it. A test call cannot establish that a test passed.</small>
+</section>
+</main>
+<footer><span id="foot">Synthetic example · Recorded with v0.2.0</span>
+<div class="links"><a id="zip" href="https://github.com/jsksjosk199-lang/runfilm/releases/latest">Get the offline ZIP ↗</a><a id="repo" href="https://github.com/jsksjosk199-lang/runfilm">Source on GitHub ↗</a></div></footer>
+<script src="../parse.js"></script>
+<script src="../sequence.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+let zh=params.has('lang')?params.get('lang')==='zh':navigator.language.startsWith('zh');
+const cn={top:'都跑了一次测试，',bottom:'谁又改了代码？',intro:'两段记录都是 3 次查看、3 次编辑、1 次测试。只把先后顺序换一下，你会先复查哪一段？',puzzle:'试试七步挑战 →',app:'打开播放器',caption:'约 26 秒 · 中文静音录屏',summary:'展开演示文字版',transcript:'选 A。第 4 步调用测试，第 6、7 步又编辑了代码。进入回放，点「下次测试」，再跟着进度往后看这两次编辑。点「分享链接」，井号后的 0013011 只记录操作类别和顺序。',heading:'把回放贴进代码评审',how:'打开「分享链接」并选择「PR 摘要」，可以复制 Markdown。粘贴到 GitHub 后，其他人会看到这样的内容。',copy:'复制示例 Markdown',warning:'拿到链接的人能看到次数和顺序。链接不含时间、提示词、命令和路径，分享前仍请核对。测试是否通过需要看实际结果。',foot:'合成示例 · 使用 v0.2.0 录制',zip:'下载离线版 ↗',repo:'在 GitHub 看源码 ↗'};
+const en=Object.fromEntries(Object.keys(cn).map(k=>[k,$(k).textContent]));
+const sample=Sequence.decode('#d1=0013011').data;
+function render(){
+ const lang=zh?'zh':'en';
+ document.documentElement.lang=lang;
+ document.title=zh?'Runfilm · AI 跑完最后一次测试，又改了几次代码？':'Runfilm · What happened after the last test?';
+ for(const [k,v] of Object.entries(zh?cn:en))$(k).textContent=v;
+ $('puzzle').href='../challenge.html?lang='+lang;
+ $('home').href=$('app').href='../index.html?lang='+lang;
+ $('language').textContent=zh?'English':'中文';
+ $('status').textContent='';
+ $('raw').hidden=true;
+ const md=Sequence.markdown(sample,{zh,demo:true});
+ $('raw').value=md;
+ const link=document.createElement('a');
+ link.href='../index.html?lang='+lang+'#d1=0013011';
+ link.textContent=md.slice(1,md.indexOf(']('));
+ $('note').replaceChildren(link,document.createTextNode(md.slice(md.indexOf(')')+1)));
+}
+$('language').onclick=()=>{zh=!zh;render();};
+$('copy').onclick=async()=>{
+ try{
+  await navigator.clipboard.writeText($('raw').value);
+  $('status').textContent=zh?'已复制合成示例':'Sample copied';
+ }catch{
+  $('raw').hidden=false;$('raw').focus();$('raw').select();
+  $('status').textContent=zh?'请手动复制下方文本':'Copy the selected text below';
+ }
+};
+render();
+</script>
+</body>
+</html>

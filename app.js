@@ -31,6 +31,7 @@ function lock(flag) {
   if (flag) {
     $('shareBox').close();
     $('address').value='';
+    $('review').value='';
     player?.pause();
   }
 }
@@ -83,29 +84,50 @@ $('savePng').onclick=()=>{
   player.poster().toBlob(blob=>{if(blob && n===generation) download(blob,'runfilm.png');});
 };
 $('saveSvg').onclick=()=>download(new Blob([RunfilmStrip(current,{sequenceOnly:only})],{type:'image/svg+xml;charset=utf-8'}),'runfilm.svg');
+function shareFormat(review) {
+  const zh=player.isZh();
+  $('linkMode').setAttribute('aria-pressed',String(!review));
+  $('reviewMode').setAttribute('aria-pressed',String(review));
+  $('address').hidden=review;
+  $('review').hidden=!review;
+  $('copyState').textContent='';
+  $('copyLink').textContent=review?(zh?'复制 Markdown':'Copy Markdown'):(zh?'复制链接':'Copy link');
+  const field=review?$('review'):$('address');
+  if (review) {
+    field.scrollTop=0;
+    field.setSelectionRange(0,0);
+  } else {
+    field.focus();
+    field.select();
+  }
+}
+$('linkMode').onclick=()=>shareFormat(false);
+$('reviewMode').onclick=()=>shareFormat(true);
 $('share').onclick=()=>{
   player.pause();
   const link=Sequence.encode(current,sample);
   $('copyState').textContent=link?'':player.isZh()?'超过 1800 次调用。为保留所有操作，请改用 HTML 文件。':'Over 1,800 calls. Save the HTML file to keep every action.';
   $('address').value=link || '';
+  $('review').value=link?Sequence.markdown(current,{demo:sample,zh:player.isZh()}):'';
+  $('review').hidden=true;
+  $('formats').hidden=!link;
   $('address').hidden=!link;
   $('copyLink').disabled=!link;
+  $('copyLink').textContent=player.isZh()?'复制链接':'Copy link';
   $('shareBox').showModal();
-  if (link) {
-    $('address').focus();
-    $('address').select();
-  }
+  if (link) shareFormat(false);
 };
 $('copyLink').onclick=async()=>{
   const n=generation;
+  const field=$('review').hidden?$('address'):$('review');
   try {
-    await navigator.clipboard.writeText($('address').value);
-    if (n===generation) $('copyState').textContent=player.isZh()?'已复制。分享前请确认操作顺序可以公开。':'Link copied. Review the sequence before sharing.';
+    await navigator.clipboard.writeText(field.value);
+    if (n===generation && !field.hidden) $('copyState').textContent=player.isZh()?'已复制。分享前请确认操作顺序可以公开。':'Copied. Review the sequence before sharing.';
   } catch {
-    if (n!==generation) return;
-    $('address').focus();
-    $('address').select();
-    $('copyState').textContent=player.isZh()?'复制受限。链接已选中，请手动复制。':'Clipboard unavailable. Copy the selected link manually.';
+    if (n!==generation || field.hidden || !$('shareBox').open) return;
+    field.focus();
+    field.select();
+    $('copyState').textContent=player.isZh()?'复制受限。已选中文本，请手动复制。':'Clipboard unavailable. Copy the selected text manually.';
   }
 };
 $('closeShare').onclick=()=>$('shareBox').close();
