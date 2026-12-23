@@ -5,27 +5,94 @@
   const MAX = 20000, BYTES = 64 * 1024 * 1024;
   const kinds = ['inspect', 'edit', 'shell', 'test', 'web', 'agent', 'other'];
   const aliases = [
-    ['read','grep','glob','ls','list_dir','read_file','search','list_files','grep_files'],
+    ['read','grep','glob','ls','list_dir','read_file','search','list_files','grep_files','view_image'],
     ['functions.apply_patch','apply_patch','write','edit','multiedit','notebookedit','write_file','edit_file'],
     ['functions.exec','functions.wait','exec','exec_command','bash','shell','powershell','shell_command','terminal','run_command','write_stdin'],
     ['test','run_tests','test_runner'],
     ['webfetch','websearch','web_search','web_search_call','web','web_fetch','browser'],
     ['task','agent','send_message','spawn_agent','send_input','wait_agent','close_agent','resume_agent']
   ];
+  // Lex only a short prefix. No string evaluation, variable expansion, or
+  // searching later commands, output, descriptions or arbitrary JS for hints.
+  function words(source) {
+    const list = [];
+    if (Array.isArray(source)) {
+      for (const part of source.slice(0, 24)) {
+        if (typeof part !== 'string') return [];
+        list.push(part.slice(0, 4096));
+      }
+      return list;
+    }
+    if (typeof source !== 'string') return [];
+    const prefix = source.trimStart().slice(0, 4096);
+    let quote = '', word = '', started = false;
+    for (const ch of prefix) {
+      if (quote) {
+        if (ch === quote) quote = '';
+        else word += ch;
+      } else if (ch === '"' || ch === "'") {
+        quote = ch; started = true;
+      } else if (/[;&|\r\n]/.test(ch)) {
+        break;
+      } else if (/\s/.test(ch)) {
+        if (started) list.push(word);
+        if (list.length >= 24) return list;
+        word = ''; started = false;
+      } else {
+        started = true; word += ch;
+      }
+    }
+    if (started && !quote) list.push(word);
+    return list;
+  }
+  const executable = part => (part || '').split(/[\\/]/).pop().toLowerCase().replace(/\.exe$/, '');
+  function commandPrefix(command) {
+    let args = words(command);
+    // Only unwrap known shells. In particular, python -c and node -e
+    // carry source code, not a shell command.
+    for (let depth = 0; depth <= 2 && args.length; depth++) {
+      if (executable(args[0]) === 'env') args.shift();
+      while (/^[a-z_]\w*=/i.test(args[0])) args.shift();
+      if (!args.length) break;
+      const name = executable(args[0]);
+      const unix = /^(?:sh|bash|zsh|dash|fish|ksh)$/.test(name);
+      const win = /^(?:pwsh|powershell|cmd)$/.test(name);
+      if (!unix && !win) {
+        // Preserve argument boundaries: a single "npm test" argument is
+        // not equivalent to the executable npm followed by the verb test.
+        return [name,...args.slice(1, 5)].map(s => /\s/.test(s) ? '_' : s).join(' ');
+      }
+      args.shift();
+      if (unix) {
+        while (/^(?:--noprofile|--norc|-l)$/.test(args[0])) args.shift();
+        if (!/^-[il]*c$/.test(args.shift())) return '';
+        args = words(args[0]);
+      } else {
+        const flags = name === 'cmd' ? /^\/[ds]$/i : /^-(?:nologo|noprofile|noninteractive)$/i;
+        const run = name === 'cmd' ? /^\/c$/i : /^-(?:c|command)$/i;
+        while (flags.test(args[0])) args.shift();
+        if (!run.test(args.shift())) return '';
+        args = words(args.join(' '));
+      }
+    }
+    return '';
+  }
   function classify(name, input) {
     const tool = typeof name === 'string' ? name.toLowerCase().replace(/^collaboration\./, '') : '';
-    const idx = aliases.findIndex(list => list.includes(tool));
+    const idx = aliases.findIndex(list => list.includes(tool) ||
+      (tool.startsWith('functions.') && list.includes(tool.slice(10))));
     if (idx !== 2) return idx === -1 ? 6 : idx;
     // A conservative hint for common single commands. No commands are run.
     let args = input;
     if (typeof args === 'string') {
       try { args = JSON.parse(args); } catch { return 2; }
     }
-    let cmd = args?.cmd ?? args?.command;
-    if (Array.isArray(cmd)) cmd = ['-c','-lc','/c','-Command'].includes(cmd[1]) ? cmd[2] : cmd.join(' ');
-    if (typeof cmd !== 'string') return 2;
-    const s = cmd.trim();
-    if (/^(?:pytest|(?:py|python3?|uv run python) -m (?:pytest|unittest)|(?:npm|pnpm|yarn|bun)(?: run)? (?:test|vitest)|npx (?:vitest|jest)|node --test|cargo test|go test|dotnet test|vitest|jest)(?:\s|$)/i.test(s)) return 3;
+    const s = commandPrefix(args?.cmd ?? args?.command);
+    // Match subcommands at token boundaries. Playwright also installs browsers.
+    if (/^(?:npx|pnpm exec) playwright test(?:\s|$)/i.test(s)) return 3;
+    if (/^(?:pnpm exec vitest run|npx (?:vitest|jest)|node --test|vitest|jest)(?:\s|$)/i.test(s)) return 3;
+    if (/^(?:npm|pnpm|yarn|bun) (?:run test:[\w.-]+(?::[\w.-]+)*|(?:run )?(?:test|vitest))(?:\s|$)/i.test(s)) return 3;
+    if (/^(?:pytest|(?:uv run )?(?:py|python(?:3(?:\.\d+)?)?) -m (?:pytest|unittest)|uv run pytest|cargo test|go test|dotnet test)(?:\s|$)/i.test(s)) return 3;
     if (/^(?:rg|grep|cat|ls|find|pwd|type|head|tail|get-content|get-childitem|git (?:diff|show|status|log))(?:\s|$)/i.test(s)) return 0;
     return 2;
   }

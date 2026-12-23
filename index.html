@@ -5,7 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Replay Codex & Claude Code tool calls as a color record. Export an interactive HTML or PNG with no prompts, code or paths. Offline, open source.">
-<title>Runfilm — Coding agent replay</title>
+<title>Runfilm — Replay Codex and Claude Code sessions locally</title>
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Runfilm — Replay your coding agent">
+<meta property="og:description" content="See the edit and test sequence in a Codex or Claude Code session. Share tool categories without the transcript.">
+<meta property="og:url" content="https://jsksjosk199-lang.github.io/runfilm/">
+<meta property="og:image" content="https://jsksjosk199-lang.github.io/runfilm/docs/card.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://jsksjosk199-lang.github.io/runfilm/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='17' fill='%23bdfe78'/%3E%3Cpath fill='%23141516' d='M13 9l14 9-14 9z'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#101112;--panel:#18191b;--line:#36373a;--muted:#afb1ba;--ink:#fbfaf6;--mint:#bdfe78;--mono:ui-monospace,Consolas,monospace}
@@ -80,6 +90,31 @@ footer{color:#909299;padding:14px 0 24px;font-size:11px;letter-spacing:.6px}
  .controls{border-bottom:1px solid var(--line);padding:12px;gap:9px;flex-wrap:wrap}#play{width:35px;height:35px}#speed{font-size:13px;padding:4px 1px}#seek{width:60px;flex:1}
  .actionbar button{padding:10px;font-size:13px}.actionbar{gap:7px}.clock{font-size:11px}.brand{font-size:21px}.row{gap:0}#demo{padding:8px 0}footer{font-size:9px}
 }
+.quick{display:flex;gap:9px;align-items:center;flex-shrink:0}
+#share{background:#26292c;white-space:nowrap;padding:13px 18px;font-size:16px}
+#share:hover{background:#34383c}
+#status:not(:empty){margin:-7px 0 16px}
+#shareBox{color:var(--ink);background:#1b1d1e;border:1px solid #505354;border-radius:18px;width:min(92%,535px);padding:26px;box-shadow:0 20px 70px #0008}
+#shareBox::backdrop{background:#040609bc}
+#shareBox h2{margin:0 0 8px;font-size:24px;letter-spacing:-.6px}
+#shareBox p{font-size:14px}
+#address{width:100%;margin:17px 0 10px;padding:12px 10px;color:var(--ink);border:1px solid #54555b;border-radius:8px;background:#101112;font:13px/1.6 var(--mono)}
+#shareBox .tools{display:flex;gap:8px;justify-content:end;flex-wrap:wrap;margin-top:18px}
+#copyLink{color:#101112;background:var(--mint)}
+#copyState{color:var(--mint);font-size:13px;margin-top:6px;overflow-wrap:anywhere}
+#mini{color:#d6d8dd;margin:0 0 8px;font:13px/1.5 var(--mono);letter-spacing:-.15px}
+#stats #bars{padding-top:14px}
+.bar{width:100%;padding:1px 0;background:none;border:0;text-align:left;font-weight:400;line-height:1.4}
+.bar:not(:disabled):hover{background:#313337;outline:4px solid #313337;border-radius:3px}
+.bar:disabled{opacity:.58}
+#status.bad{background:#38241c;border-radius:7px;padding:8px 13px}
+#demo{padding-left:6px;padding-right:6px}
+#helpLinks{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;margin:20px 0}
+#helpLinks a{color:var(--mint);text-underline-offset:3px}
+#shareBox .notice{font-size:13px;line-height:1.5}
+@media(max-width:960px){header{flex-wrap:wrap;gap:14px}header p{font-size:15px}.quick{flex-wrap:wrap}#share,#open{font-size:14px;padding:11px 15px}.bar{gap:6px;grid-template-columns:82px 1fr 40px}}
+@media(max-width:740px){#stats{padding:16px}#mini{font-size:12px}#shareBox{padding:18px}#status:not(:empty){font-size:13px}.actionbar{gap:8px}.actionbar button{padding:9px 10px}.actionbar #demo{width:100%;justify-content:flex-start}#shareBox .tools button{padding:10px 12px}}
+@media(min-width:961px) and (max-height:850px){nav{height:58px}header{margin:18px 0}h1{font-size:42px;margin-bottom:6px}#disc{max-width:464px}#stats{padding:16px 32px}#bars{gap:5px;padding-bottom:9px}.metrics{margin-bottom:9px}.metrics b{font-size:34px}.controls{padding:10px 20px}.actionbar{margin-top:14px}.actionbar p{max-width:362px}}
 </style>
 </head>
 <body>
@@ -90,8 +125,20 @@ footer{color:#909299;padding:14px 0 24px;font-size:11px;letter-spacing:.6px}
 </nav>
 <header>
   <div><h1 data-i="title"></h1><p data-i="subtitle"></p></div>
-  <button id="open" class="editor"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6"/></svg><span data-i="open"></span></button>
+  <div class="quick editor"><button id="open"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6"/></svg><span data-i="open"></span></button><button id="share" data-i="share"></button></div>
 </header>
+<p id="status" aria-live="polite" class="editor"></p>
+<dialog id="shareBox" class="editor" aria-labelledby="shareTitle">
+  <h2 id="shareTitle" data-i="linkTitle"></h2>
+  <p id="shareInfo" data-i="linkInfo"></p>
+  <input id="address" readonly aria-labelledby="shareTitle" spellcheck="false">
+  <p class="notice" data-i="linkRisk"></p>
+  <p id="copyState" aria-live="polite"></p>
+  <div class="tools">
+    <button id="closeShare" data-i="back"></button>
+    <button id="copyLink" data-i="copy"></button>
+  </div>
+</dialog>
 <section id="desk">
   <div id="art"><span id="badge"></span><canvas id="disc" width="1300" height="1092"></canvas><span class="mark">+</span></div>
   <div id="stats">
@@ -99,7 +146,7 @@ footer{color:#909299;padding:14px 0 24px;font-size:11px;letter-spacing:.6px}
       <div><div class="kicker" data-i="actions"></div><b id="count"></b></div>
       <div><div class="kicker" data-i="span"></div><b id="duration"></b></div>
     </div>
-    <div id="bars"></div>
+    <p id="mini"></p><div id="bars"></div>
     <button id="jump"></button>
     <p id="hint"></p>
   </div>
@@ -114,15 +161,24 @@ footer{color:#909299;padding:14px 0 24px;font-size:11px;letter-spacing:.6px}
 <section class="actionbar editor">
   <p data-i="privacy"></p>
   <button id="demo" data-i="reset"></button>
+  <button id="saveSvg" data-i="svg"></button>
   <button id="savePng" data-i="png"></button>
   <button id="saveHtml" data-i="html"></button>
 </section>
-<p id="status" aria-live="polite" class="editor"></p>
+
 <details class="editor"><summary data-i="help"></summary><p data-i="where"></p><p data-i="how"></p><p data-i="risks"></p></details>
+<div id="helpLinks" class="editor">
+  <a href="challenge.html" id="challenge" data-i="challenge" target="_blank" rel="noopener noreferrer"></a>
+  <a id="tour" href="tour.html" data-i="tour" target="_blank" rel="noopener noreferrer"></a>
+  <a href="https://github.com/jsksjosk199-lang/runfilm/releases/latest" target="_blank" rel="noreferrer" data-i="offline"></a>
+  <a href="https://github.com/jsksjosk199-lang/runfilm/issues/new/choose" target="_blank" rel="noreferrer" data-i="feedback"></a>
+</div>
 <footer><span>Runfilm / 01</span><span data-i="foot"></span></footer>
 <input class="editor" id="file" type="file" accept=".json,.jsonl,.ndjson" hidden>
 </main>
 <script src="parse.js"></script>
+<script src="sequence.js"></script>
+<script src="strip.js"></script>
 <script src="viewer.js"></script>
 <script src="app.js"></script>
 </body>

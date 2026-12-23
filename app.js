@@ -17,30 +17,54 @@ function demo() {
     return [sec,k];
   })};
 }
-function render(data,isSample) {
+let only=false, notice, previousURL=false;
+function report(en='',zh='',error=false) {
+  notice={en,zh,error};
+  $('status').className=error?'editor bad':'editor';
+  $('status').textContent=player?.isZh()?zh:en;
+}
+document.addEventListener('runfilm-language',()=>{
+  if(notice) report(notice.en,notice.zh,notice.error);
+});
+function lock(flag) {
+  for (const id of ['savePng','saveSvg','saveHtml','share']) $(id).disabled=flag;
+  if (flag) {
+    $('shareBox').close();
+    $('address').value='';
+    player?.pause();
+  }
+}
+function clearSequence() {
+  if (!previousURL) return;
+  previousURL=false;
+  try { history.replaceState(null,'',location.pathname+location.search); } catch { /* file URL */ }
+}
+function render(data,isSample,sequence=false) {
   const zh=player?.isZh()??startZh;
   player?.pause();
-  current=Runfilm.normalize(data);sample=isSample;
-  player=mount(current.events,zh,sample,false);
-  $('status').textContent='';
+  current=Runfilm.normalize(data);sample=isSample;only=sequence;
+  player=mount(current.events,zh,sample,false,only);
+  lock(false);report();
 }
 async function loadFile(file) {
   if (!file) return;
-  const n=++generation, status=$('status');
-  status.className='editor';
+  const n=++generation;
+  lock(true);
+  report('Reading locally…','正在本机读取…');
   try {
     if (file.size>Runfilm.BYTES) throw Error('size');
     const src=await file.text();
     if (n!==generation) return;
     const {data,skipped,duplicates,untimed}=Runfilm.parse(src);
-    render(data,false);
-    status.textContent=player.isZh()
-      ? '已载入 '+data.events.length+' 次操作 · 跳过 '+skipped+' 行无效 JSON · 去重 '+duplicates+' 次 · 沿用前一时间 '+untimed+' 次'
-      : data.events.length+' calls loaded · '+skipped+' malformed lines · '+duplicates+' duplicates · '+untimed+' missing or invalid times';
-  } catch {
+    clearSequence();
+    render(data,false,data.events.at(-1)[0]===0);
+    report(data.events.length+' calls · '+skipped+' malformed lines · '+duplicates+' duplicates · '+untimed+' missing or invalid times',
+      '已载入 '+data.events.length+' 次操作 · 跳过 '+skipped+' 行无效 JSON · 去重 '+duplicates+' 次 · 沿用前一时间 '+untimed+' 次');
+  } catch (error) {
     if (n!==generation) return;
-    status.className='editor bad';
-    status.textContent=player.isZh()?'未导入。请使用含工具调用的 JSONL 或 Runfilm JSON，最大 64 MiB、2 万次调用。仍显示原回放。':'Could not import. Use a JSONL with tool calls or Runfilm JSON, up to 64 MiB and 20,000 calls. Previous replay retained.';
+    const size=['size','limit'].includes(error.message);
+    report((size?'Limit: 64 MiB and 20,000 calls.':'No supported tool calls found.')+' Showing previous replay. To share, open a valid file or load the demo.',
+      (size?'超过 64 MiB 或 2 万次调用。':'未读到支持的工具调用。')+'仍显示上一份回放，已暂停分享。请重新打开有效文件或载入示例。',true);
   }
 }
 function download(blob,name) {
@@ -50,15 +74,73 @@ function download(blob,name) {
 }
 $('saveHtml').onclick=()=>{
   const data=Runfilm.normalize(current);
-  const init='mount('+JSON.stringify(data.events)+','+player.isZh()+','+sample+',true);';
+  const init='mount('+JSON.stringify(data.events)+','+player.isZh()+','+sample+',true,'+only+');';
   const html='<!doctype html>\n'+model.outerHTML.replace('</body>',()=>'<script>'+mount.toString()+'\n'+init+'<\/script></body>');
   download(new Blob([html],{type:'text/html;charset=utf-8'}),'runfilm.html');
 };
-$('savePng').onclick=()=>player.poster().toBlob(blob=>{if (blob) download(blob,'runfilm.png');});
+$('savePng').onclick=()=>{
+  const n=generation;
+  player.poster().toBlob(blob=>{if(blob && n===generation) download(blob,'runfilm.png');});
+};
+$('saveSvg').onclick=()=>download(new Blob([RunfilmStrip(current,{sequenceOnly:only})],{type:'image/svg+xml;charset=utf-8'}),'runfilm.svg');
+$('share').onclick=()=>{
+  player.pause();
+  const link=Sequence.encode(current,sample);
+  $('copyState').textContent=link?'':player.isZh()?'超过 1800 次调用。为保留所有操作，请改用 HTML 文件。':'Over 1,800 calls. Save the HTML file to keep every action.';
+  $('address').value=link || '';
+  $('address').hidden=!link;
+  $('copyLink').disabled=!link;
+  $('shareBox').showModal();
+  if (link) $('address').select();
+};
+$('copyLink').onclick=async()=>{
+  const n=generation;
+  try {
+    await navigator.clipboard.writeText($('address').value);
+    if (n===generation) $('copyState').textContent=player.isZh()?'已复制。分享前请确认操作顺序可以公开。':'Link copied. Review the sequence before sharing.';
+  } catch {
+    if (n!==generation) return;
+    $('address').select();
+    $('copyState').textContent=player.isZh()?'复制受限。链接已选中，请手动复制。':'Clipboard unavailable. Copy the selected link manually.';
+  }
+};
+$('closeShare').onclick=()=>$('shareBox').close();
 $('open').onclick=()=>$('file').click();
 $('file').onchange=e=>{loadFile(e.target.files[0]);e.target.value='';};
-$('demo').onclick=()=>{generation++;render(demo(),true);};
+$('demo').onclick=()=>{generation++;clearSequence();render(demo(),true);};
 window.ondragover=e=>{e.preventDefault();document.body.classList.add('drop');};
 window.ondragleave=()=>document.body.classList.remove('drop');
-window.ondrop=e=>{e.preventDefault();document.body.classList.remove('drop');loadFile(e.dataTransfer.files[0]);};
-render(demo(),true);
+window.ondrop=e=>{
+  e.preventDefault();
+  document.body.classList.remove('drop');
+  const files=e.dataTransfer?.files;
+  if (files?.length!==1) {
+    // Cancel any pending read so it cannot re-enable a previous replay's exports.
+    ++generation;
+    lock(true);
+    report('Drop one session file at a time. Sharing is paused. Open one file or load the demo to resume.',
+      '请一次只拖入一个会话文件。已暂停分享，重新打开一个文件或载入示例即可恢复。',true);
+    return;
+  }
+  loadFile(files[0]);
+};
+function fromURL() {
+  const fragment=location.hash;
+  if (player && !previousURL && !/^#[dr]1=/.test(fragment)) return;
+  ++generation;lock(true);
+  const share=Sequence.decode(fragment);
+  previousURL=Boolean(fragment);
+  if (share) {
+    render(share.data,share.demo,true);
+    report('Shared sequence · timing removed. Open your own session to create a new replay.',
+      '收到一份只含操作顺序的回放。打开自己的会话即可生成新回放。');
+  } else {
+    render(demo(),true);
+    if (/^#[dr]1=/.test(fragment)) {
+      lock(true);
+      report('Invalid sequence link. Showing demo with exports paused.','回放链接无效。当前为示例，已暂停导出。',true);
+    }
+  }
+}
+window.addEventListener('hashchange',fromURL);
+fromURL();

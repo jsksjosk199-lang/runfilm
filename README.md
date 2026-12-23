@@ -1,18 +1,38 @@
 # Runfilm
 
-**Share what your coding agent did. Keep the conversation on your machine.**
+**Did your coding agent edit anything after its last test?**
 
-[Open Runfilm](https://jsksjosk199-lang.github.io/runfilm/?lang=en) · [Click through the demo](https://jsksjosk199-lang.github.io/runfilm/tour.html) · [中文](README.zh-CN.md) · [Download for offline use](https://github.com/jsksjosk199-lang/runfilm/releases/latest)
+[Open the player](https://jsksjosk199-lang.github.io/runfilm/?lang=en) · [Try the 7-call challenge](https://jsksjosk199-lang.github.io/runfilm/challenge.html?lang=en) · [中文](README.zh-CN.md) · [Get the offline ZIP](https://github.com/jsksjosk199-lang/runfilm/releases/latest)
 
-A browser player for Codex and Claude Code tool calls. Each stroke is an action. Click the dial, jump between test runs, or give a teammate an interactive HTML replay without the original transcript.
+Runfilm turns Codex or Claude Code JSONL into a playable record of tool calls. Jump between edits and tests, then share the sequence without giving anyone your prompt, source code or paths. Runs in a browser with no sign-in or build.
 
-[![Runfilm playing a synthetic session with 144 tool calls](docs/preview.png)](https://jsksjosk199-lang.github.io/runfilm/)
+[![Runfilm demo, jumping to a test and sharing a sequence of tool calls](docs/runfilm-en.gif)](https://jsksjosk199-lang.github.io/runfilm/?lang=en)
+
+### Same counts, different review questions
+
+Each synthetic run has three inspections, three edits and a test. **Which one needs a closer look?** Click either line to replay it.
+
+| Seven actions in order | Edits after the last test call |
+| --- | --- |
+| [Inspect → Inspect → Edit → Test → Inspect → Edit → Edit](https://jsksjosk199-lang.github.io/runfilm/?lang=en#d1=0013011) | 2 |
+| [Inspect → Inspect → Edit → Edit → Inspect → Edit → Test](https://jsksjosk199-lang.github.io/runfilm/?lang=en#d1=0011013) | 0 |
+
+A test invocation cannot tell you what was covered or whether it passed. Review the actual diff and test output before making a decision.
 
 ## Try it in a minute
 
 1. Press **Play** on the included example. Click **Next test** to see where the agent switched from editing to verification.
 2. Drop a single JSONL session into the page. No server, account or API key is required. For sensitive logs, unzip a release, disconnect and open `index.html` locally.
-3. **Save PNG** captures a frame. **Export replay** saves one HTML file with its own player. Review it before sending.
+3. Check **First test** and **Edits after last test**. Click a category to jump to its next occurrence. Try the [guided tour](https://jsksjosk199-lang.github.io/runfilm/tour.html).
+
+| Share format | What someone else gets |
+| --- | --- |
+| Share link | An ordered list of category digits, up to 1,800 calls. No timing. The page decodes the URL fragment locally. |
+| SVG | A static activity strip ready to drop into a README. |
+| PNG | A poster of the current frame and totals. |
+| HTML | A single-file interactive replay. Open it offline with a browser. |
+
+The link is readable. **Anyone who sees it can recover the pattern**, including from history or chat. A copied link opens the public GitHub Pages viewer. Use the offline file option for confidential work. Links omit timestamps. Files retain relative timing when available.
 
 | Source | Common location | Recognized records |
 |---|---|---|
@@ -36,19 +56,21 @@ Embed the SVG with `![Agent activity](activity.svg)`, or open the JSON in Runfil
 
 ## What gets out
 
-The two fields in each event are **whole seconds since the first timed call** and **an integer category**. For example, `{"runfilm":1,"events":[[0,0],[9,1],[31,3]]}` means inspect, edit, test. The seven categories are Inspect, Edit, Run, Test, Web, Agent and Other, numbered from zero.
+The two fields in each timed event are **whole seconds since the first timed call** and **an integer category**. For example, `{"runfilm":1,"events":[[0,0],[9,1],[31,3]]}` means inspect, edit, test. The seven categories are Inspect, Edit, Run, Test, Web, Agent and Other, numbered from zero.
 
 The parser reads the selected file into memory. It can inspect a command prefix to classify a call. It never runs commands. The export rebuilds the data from numbers, discarding tool names, file names, paths, prompts, responses and absolute timestamps. No analytics, external fonts, cloud storage or background scanner. A public web host can still log page requests. Timing and patterns can be identifiable. Never attach a raw session to an issue.
 
 ## Reading the dial
 
 - Clockwise order follows the file. A longer stroke reflects a longer gap before that call, on a capped log scale. Playback steps evenly through calls.
-- The span includes breaks. Missing or backward times reuse the previous offset. A stream without timestamps shows a zero span. Stable call IDs are deduplicated within a file.
+- The span includes breaks. Missing or backward times reuse the previous offset. The player shows an em dash for a sequence with no measurable time span, including links. Stable call IDs are deduplicated within a file.
 - Categories use tool names and simple command prefixes. Unrecognized tools land in Other. A test call does not prove the test passed. This view cannot reconstruct edits, results, cost or productivity.
 - The dial samples above 360 actions, the SVG above 180. The slider and totals include all accepted events. Limits are 64 MiB and 20,000 tool calls.
 
 ## Develop
 
 Run `node --test`. Open `index.html` directly to test the UI. Contributions for new log formats should include a minimal invented fixture and verify that source text disappears from the output. The [interactive tour](tour.html) was made with [Tapspool](https://github.com/jsksjosk199-lang/tapspool).
+
+Found a misclassified command? [Report a synthetic example](https://github.com/jsksjosk199-lang/runfilm/issues/new/choose). If you found Runfilm useful, a star helps other developers discover it.
 
 MIT. Independent project, unaffiliated with the providers of the log formats.

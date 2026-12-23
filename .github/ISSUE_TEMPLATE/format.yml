@@ -1,0 +1,35 @@
+name: Misclassified or missing tool call
+description: A minimal, made-up example helps us add a regression test.
+title: "[Parser] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please invent a small example. Never paste real logs, prompts, paths, credentials, session IDs or customer data.
+        请用虚构样本，切勿粘贴真实会话、路径、身份信息或密钥。
+  - type: dropdown
+    id: source
+    attributes:
+      label: Format
+      options:
+        - Codex rollout
+        - Codex CLI JSON stream
+        - Claude Code
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: snippet
+    attributes:
+      label: One synthetic event or command
+      placeholder: "CI=1 npm test"
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual categories
+      placeholder: "Expected Test, saw Run"
+    validations:
+      required: true
