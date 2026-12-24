@@ -72,6 +72,18 @@ The parser reads the selected file into memory. It can inspect a command prefix 
 - Categories use tool names and simple command prefixes. Unrecognized tools land in Other. A test call does not prove the test passed. This view cannot reconstruct edits, results, cost or productivity.
 - The dial samples above 360 actions, the SVG above 180. The slider and totals include all accepted events. Limits are 64 MiB and 20,000 tool calls.
 
+## Tests in a subdirectory
+
+An agent edits a file, requests `cd packages/web && npm test`, then edits twice. [Replay these four calls](https://jsksjosk199-lang.github.io/runfilm/?lang=en#d1=1311) or drop [the synthetic log](examples/workspace.jsonl) into the player. The review should show **one test call and two edits after it**.
+
+Check the example from the repository root with Node.js 22 or newer. This runs three parser tests using invented log records. It never executes the commands in the records.
+
+```sh
+node --test test/workspace.test.cjs
+```
+
+The parser recognizes a single literal `cd path &&` before a runner, plus `npm --prefix`, `pnpm -C`, `pnpm --dir` and `yarn --cwd`. A directory change may fail before the runner starts. Arbitrary command chains and expanded paths can go undetected. Check the actual log for results.
+
 ## Develop
 
 Run `node --test`. Open `index.html` directly to test the UI. Contributions for new log formats should include a minimal invented fixture and verify that source text disappears from the output. The [interactive tour](tour.html) was made with [Tapspool](https://github.com/jsksjosk199-lang/tapspool).

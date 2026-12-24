@@ -1,0 +1,4 @@
+{"type":"response_item","timestamp":"2026-01-01T12:00:00Z","payload":{"type":"custom_tool_call","call_id":"demo-1","name":"apply_patch"}}
+{"type":"response_item","timestamp":"2026-01-01T12:00:04Z","payload":{"type":"function_call","call_id":"demo-2","name":"exec_command","arguments":"{\"cmd\":\"cd packages/web && npm test\"}"}}
+{"type":"response_item","timestamp":"2026-01-01T12:00:18Z","payload":{"type":"custom_tool_call","call_id":"demo-3","name":"apply_patch"}}
+{"type":"response_item","timestamp":"2026-01-01T12:00:25Z","payload":{"type":"custom_tool_call","call_id":"demo-4","name":"apply_patch"}}

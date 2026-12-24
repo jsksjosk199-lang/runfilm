@@ -6,3 +6,4 @@ Thumbs.db
 *.pptx
 *.jsonl
 !examples/session.jsonl
+!examples/workspace.jsonl

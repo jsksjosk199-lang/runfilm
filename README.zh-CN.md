@@ -43,6 +43,18 @@ node cli.cjs examples/session.jsonl > activity.runfilm.json
 
 ![由 48 次合成调用生成的静态图](docs/strip.svg)
 
+## 在子目录里跑测试
+
+智能体先编辑一次，接着调用 `cd packages/web && npm test`，随后又编辑两次。[回放这四步](https://jsksjosk199-lang.github.io/runfilm/?lang=zh#d1=1311)，也可以把[虚构日志](examples/workspace.jsonl)拖进播放器。摘要应显示 **1 次测试调用，之后又有 2 次编辑**。
+
+用 Node.js 22 或更高版本在仓库根目录运行下面的命令。三项测试只检查解析结果，不会执行日志里的命令。
+
+```sh
+node --test test/workspace.test.cjs
+```
+
+支持在测试命令前写一次 `cd 目录 &&`，也能识别 `npm --prefix`、`pnpm -C`、`pnpm --dir` 和 `yarn --cwd`。切换目录失败时，测试可能根本没启动。多段命令和带变量的路径仍可能漏判，运行结果请查原始记录。
+
 ## 数据和局限
 
 - 只读取所选文件。支持 Codex 的 response_item 工具调用、部分 item.completed 事件和 Claude Code 助手消息中的 tool_use、server_tool_use。每个文件最多 64 MiB、2 万次调用。

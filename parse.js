@@ -12,8 +12,22 @@
     ['webfetch','websearch','web_search','web_search_call','web','web_fetch','browser'],
     ['task','agent','send_message','spawn_agent','send_input','wait_agent','close_agent','resume_agent']
   ];
-  // Lex only a short prefix. No string evaluation, variable expansion, or
-  // searching later commands, output, descriptions or arbitrary JS for hints.
+  // Recognize one literal working directory. Ignore options, shell expansions
+  // and redirects. The path is never resolved or included in a replay.
+  function directory(path) {
+    return !!path && !/^[\s-]|[\s\\]$/u.test(path) && /^[\p{L}\p{N}_.@: /\\-]+$/u.test(path);
+  }
+  function skipDirectory(args, name) {
+    const flag = args[1] || '';
+    const key = flag.split('=', 1)[0];
+    if (!(name === 'npm' && key === '--prefix' ||
+          name === 'pnpm' && (key === '-C' || key === '--dir') ||
+          name === 'yarn' && key === '--cwd')) return 1;
+    if (key === flag) return directory(args[2]) ? 3 : 1;
+    return key !== '-C' && directory(flag.slice(key.length + 1)) ? 2 : 1;
+  }
+  // Lex only a short prefix. Never evaluate strings or scan arbitrary
+  // follow-up commands, output, descriptions or JS for test names.
   function words(source) {
     const list = [];
     if (Array.isArray(source)) {
@@ -24,7 +38,10 @@
       return list;
     }
     if (typeof source !== 'string') return [];
-    const prefix = source.trimStart().slice(0, 4096);
+    let prefix = source.trimStart().slice(0, 4096);
+    // Only shell text has operators. An argv element "&&" is ordinary data.
+    const cd = /^cd[ \t]+(?:--[ \t]+)?(?:"([^"]+)"|'([^']+)'|([^\s;&|"'<>]+))[ \t]*&&[ \t]*/.exec(prefix);
+    if (cd && directory(cd[1] || cd[2] || cd[3])) prefix = prefix.slice(cd[0].length);
     let quote = '', word = '', started = false;
     for (const ch of prefix) {
       if (quote) {
@@ -60,7 +77,8 @@
       if (!unix && !win) {
         // Preserve argument boundaries: a single "npm test" argument is
         // not equivalent to the executable npm followed by the verb test.
-        return [name,...args.slice(1, 5)].map(s => /\s/.test(s) ? '_' : s).join(' ');
+        const start = skipDirectory(args, name);
+        return [name,...args.slice(start, start + 4)].map(s => /\s/.test(s) ? '_' : s).join(' ');
       }
       args.shift();
       if (unix) {
